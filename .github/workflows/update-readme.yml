@@ -1,0 +1,53 @@
+
+name: Update MoneyTree Data Status
+
+on:
+  workflow_dispatch:
+
+  schedule:
+    - cron: "10 18 * * 1-5"
+      timezone: "Asia/Shanghai"
+
+permissions:
+  contents: write
+
+# 避免同一个仓库的更新任务同时运行
+concurrency:
+  group: moneytree-readme-update
+  cancel-in-progress: false
+
+jobs:
+  update-readme:
+    name: Check and Update Data Status
+    runs-on: ubuntu-latest
+    timeout-minutes: 170
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          ref: master
+
+      - name: Setup Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Update README
+        env:
+          MONEYTREE_STATUS_API_URL: ${{ secrets.MONEYTREE_STATUS_API_URL }}
+        run: python scripts/update_readme.py
+
+      - name: Commit and push changes
+        run: |
+          if git diff --quiet -- README.md; then
+            echo "README is already up to date."
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add README.md
+          git commit -m "docs: update latest A-share market data"
+          git push origin HEAD:master
