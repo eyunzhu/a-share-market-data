@@ -4,10 +4,6 @@ name: Update MoneyTree Data Status
 on:
   workflow_dispatch:
 
-  schedule:
-    - cron: "10 18 * * 1-5"
-      timezone: "Asia/Shanghai"
-
 permissions:
   contents: write
 
